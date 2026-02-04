@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<!-- saved from url=(0055)file:///C:/Users/User/PycharmProjects/Roni/os_test.html -->
+<html lang="he"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OS - כל מה שצריך לדעת</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #D8BFD8; /* סגול בהיר */
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+            font-size: 36px;
+            margin-bottom: 20px;
+        }
+        h2 {
+            color: #4B0082;
+            margin-top: 30px;
+        }
+        h3 {
+            color: #800080;
+            margin-top: 20px;
+        }
+        pre {
+            background-color: #EEE;
+            padding: 10px;
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+        code {
+            color: #4B0082;
+        }
+        .example {
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>OS - כל מה שצריך לדעת</h1>
+<p>סיכום מלא על ספריית <strong>os</strong>, <strong>os.path</strong> ו־<strong>shutil</strong> ב־Python, כולל דוגמאות קוד ופלט.</p>
+
+<h2>1. ניהול תיקיות וקבצים</h2>
+
+<h3>os.getcwd()</h3>
+<p>מחזיר את הנתיב של התיקייה הנוכחית שבה הקוד רץ</p>
+<pre class="example"><code>import os
+print(os.getcwd())</code></pre>
+<p>פלט אפשרי:</p>
+<pre class="example"><code>C:\Users\Roni\Projects</code></pre>
+
+<h3>os.chdir(path)</h3>
+<p>משנה את התיקייה הנוכחית ל־path</p>
+<pre class="example"><code>os.chdir("Parent")
+print(os.getcwd())</code></pre>
+<p>פלט אפשרי:</p>
+<pre class="example"><code>C:\Users\Roni\Projects\Parent</code></pre>
+
+<h3>os.mkdir(path)</h3>
+<p>יוצר תיקיה בודדת (זורק שגיאה אם כבר קיימת)</p>
+<pre class="example"><code>os.mkdir("NewFolder")</code></pre>
+<p>פלט: נוצרה תיקיה בשם NewFolder</p>
+
+<h3>os.makedirs(path, exist_ok=True)</h3>
+<p>יוצר תיקייה/תיקיות כולל תת-תיקיות. אם כבר קיימות, לא זורק שגיאה.</p>
+<pre class="example"><code>os.makedirs("Parent/Child", exist_ok=True)</code></pre>
+
+<h3>os.rmdir(path)</h3>
+<p>מוחק תיקייה ריקה</p>
+<pre class="example"><code>os.rmdir("EmptyFolder")</code></pre>
+
+<h3>os.listdir(path=".")</h3>
+<p>מחזיר רשימה של שמות הקבצים והתיקיות בתיקייה הנתונה</p>
+<pre class="example"><code>print(os.listdir("Parent"))</code></pre>
+<p>פלט אפשרי:</p>
+<pre class="example"><code>['file1.txt', 'file2.txt', 'ChildFolder']</code></pre>
+
+<h3>os.scandir(path=".")</h3>
+<p>מחזיר אובייקטים עם מידע מוכן (DirEntry) על כל קובץ/תיקייה</p>
+<pre class="example"><code>
+with os.scandir("Parent") as entries:
+    for entry in entries:
+        print(entry.name, entry.path, entry.is_file(), entry.is_dir())
+</code></pre>
+<p>פלט אפשרי:</p>
+<pre class="example"><code>file1.txt C:\Projects\Parent\file1.txt True False
+ChildFolder C:\Projects\Parent\ChildFolder False True</code></pre>
+
+<h3>os.walk(top)</h3>
+<p>סורק תיקייה ורקורסיבית את כל תת־התיקיות</p>
+<pre class="example"><code>
+for root, dirs, files in os.walk("Parent"):
+    print(root, dirs, files)
+</code></pre>
+
+<h2>2. בדיקות נתיב</h2>
+
+<h3>os.path.exists(path)</h3>
+<p>מחזיר True אם קובץ או תיקייה קיימים</p>
+<pre class="example"><code>os.path.exists("file1.txt")  # True או False</code></pre>
+
+<h3>os.path.isfile(path)</h3>
+<p>מחזיר True אם זה קובץ רגיל</p>
+<pre class="example"><code>os.path.isfile("file1.txt")</code></pre>
+
+<h3>os.path.isdir(path)</h3>
+<p>מחזיר True אם זה תיקייה</p>
+<pre class="example"><code>os.path.isdir("Parent")</code></pre>
+
+<h3>os.path.join(path1, path2, ...)</h3>
+<p>מחבר נתיבים בצורה נכונה למערכת ההפעלה</p>
+<pre class="example"><code>full_path = os.path.join("Parent", "Child", "file.txt")
+print(full_path)</code></pre>
+
+<h3>os.path.basename(path)</h3>
+<p>מחזיר את שם הקובץ בלבד מתוך נתיב מלא</p>
+<pre class="example"><code>os.path.basename("Parent/Child/file.txt")  # 'file.txt'</code></pre>
+
+<h3>os.path.dirname(path)</h3>
+<p>מחזיר את הנתיב של התיקייה מתוך נתיב מלא</p>
+<pre class="example"><code>os.path.dirname("Parent/Child/file.txt")  # 'Parent/Child'</code></pre>
+
+<h3>os.path.splitext(path)</h3>
+<p>מחלק נתיב לשם קובץ + סיומת</p>
+<pre class="example"><code>os.path.splitext("file.txt")  # ('file', '.txt')</code></pre>
+
+<h3>os.path.getsize(path)</h3>
+<p>מחזיר את גודל הקובץ בבתים</p>
+<pre class="example"><code>os.path.getsize("file.txt")</code></pre>
+
+<h3>os.path.getmtime(path)</h3>
+<p>מחזיר את זמן שינוי הקובץ (timestamp)</p>
+<pre class="example"><code>os.path.getmtime("file.txt")</code></pre>
+
+<h2>3. פעולות קבצים עם shutil</h2>
+
+<h3>shutil.move(src, dst)</h3>
+<p>מזיז קובץ/תיקייה מ‑src ל‑dst</p>
+<pre class="example"><code>import shutil
+shutil.move("file1.txt", "Parent/Child/file1.txt")</code></pre>
+
+<h3>os.rename(src, dst)</h3>
+<p>משנה שם של קובץ או תיקייה</p>
+<pre class="example"><code>os.rename("file2.txt", "file2_renamed.txt")</code></pre>
+
+<h3>shutil.copy(src, dst)</h3>
+<p>מעתיק קובץ מ‑src ל‑dst (מקור נשאר)</p>
+<pre class="example"><code>shutil.copy("file1.txt", "file_copy.txt")</code></pre>
+
+<h3>shutil.copy2(src, dst)</h3>
+<p>כמו copy, אבל שומר גם את זמני הקובץ (יצירה, שינוי)</p>
+<pre class="example"><code>shutil.copy2("file1.txt", "file_copy2.txt")</code></pre>
+
+<h3>shutil.copytree(src, dst)</h3>
+<p>מעתיק תיקייה שלמה כולל כל הקבצים והתיקיות שבתוכה</p>
+<pre class="example"><code>shutil.copytree("Parent", "Parent_backup")</code></pre>
+
+<h3>shutil.rmtree(path)</h3>
+<p>מוחק תיקייה שלמה כולל כל הקבצים והתיקיות שבתוכה</p>
+<pre class="example"><code>shutil.rmtree("Parent_backup")</code></pre>
+
+<h2>4. הרצת פקודות מערכת</h2>
+
+<h3>os.system(command)</h3>
+<p>מריץ פקודה במערכת ההפעלה, הפלט יוצג על המסך</p>
+<pre class="example"><code>os.system("dir")  # Windows
+# או os.system("ls") # Linux/Mac</code></pre>
+
+<h3>os.popen(command)</h3>
+<p>מריץ פקודה במערכת ההפעלה ומחזיר את הפלט לעיבוד בקוד</p>
+<pre class="example"><code>stream = os.popen("dir")
+output = stream.read()
+print(output)</code></pre>
+
+<h3>os.urandom(n)</h3>
+<p>מחזיר n בתים אקראיים (bytes) – שימושי ליצירת מפתחות הצפנה, סיסמאות ו‑salt</p>
+<pre class="example"><code>import os, binascii
+random_bytes = os.urandom(8)
+hex_key = random_bytes.hex()
+print(hex_key)</code></pre>
+
+<h2>5. דוגמה: יצירת תיקיה בתוך תיקיה וקובץ בתוכה</h2>
+<pre class="example"><code>import os
+
+# יצירת תיקיות
+os.makedirs("Parent/Child", exist_ok=True)
+
+# יצירת קובץ בתוך התיקיה
+with open("Parent/Child/file.txt", "w") as f:
+    f.write("שלום עולם!")
+
+# בדיקה
+print(os.listdir("Parent/Child"))</code></pre>
+<p>פלט אפשרי:</p>
+<pre class="example"><code>['file.txt']</code></pre>
+
+
+
+</body></html>
